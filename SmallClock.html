@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clock</title>
+
+<!-- <link rel="stylesheet" href="style.css"/> -->
+
+
+<style>
+
+
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width:150px;
+            position: relative;
+            background: #000;
+            min-height: 100px;
+            border-radius: 20px;
+            border-top-left-radius: 255px;
+            border-top-right-radius: 255px;
+            box-shadow: 5px 25px 75px rgba(225, 240, 12, 0.75),
+                        10px 10px 70px rgba(223, 138, 211, 0.25),
+                        inset 5px 5px 10px rgba(233, 188, 188, 0.5),
+                        inset 5px 5px 20px rgba(52, 206, 211, 0.2),
+                        inset 5px 5px 15px rgba(141, 227, 233, 0.75);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            /* ✅ الحل البصري: إضافة مسافة بين الساعة التناظرية والرقمية */
+            gap: 10px; 
+            padding-bottom: 10px;
+        }
+
+        .clock {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 10px 50px 70px rgba(14, 13, 13, 0.25),
+                        inset 5px 5px 10px rgba(0,0,0,0.5),
+                        inset 5px 5px 20px rgba(255,255,255,0.2),
+                        inset 5px 5px 15px rgba(0,0,0,0.75);
+        }
+
+        .clock::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            /* ✅ تحسين التمركز باستخدام النسب المئوية بدلاً من البكسل الثابت */
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            border: 2px solid #000;
+            border-radius: 50%;
+            z-index: 10000;
+        }
+
+        .clock span {
+            position: absolute;
+            inset: 5px;
+            color: brown;
+            border: 8px;
+            border-color:#04fc43;
+            text-align: center;
+            transform: rotate(calc(30deg * var(--i)));
+        }
+
+        .clock span b {
+            /* ✅ تصحيح الأخطاء الإملائية هنا */
+            font-size: 0.75em; 
+            opacity: 0.95; 
+            font-weight: bold;
+            display: inline-block;
+            transform: rotate(calc(-30deg * var(--i)));
+        }
+
+        #Day {
+            position: absolute;
+            left: 98px;
+            top:68px;
+            font-size: 10px;
+            font-weight:600;
+            background: rgb(152, 236, 236);
+            color:rgb(179, 62, 62); 
+            border-radius: 15px; 
+            width: 28px;
+            align-items: 3px;
+            text-align: center;     
+        
+        }
+
+        .circle {
+            position: absolute;
+            width: 85px;
+            height: 85px;
+            border: 4px solid rgba(255,255,255,0);
+            border-radius: 50%;
+            left: 33px;
+            top: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            z-index: 10;
+        }
+
+        .circle i {
+            position: absolute;
+            width: 5px;   
+            height: 50%;
+            background: var(--clr);
+            opacity: 0.95;
+            transform-origin: bottom;
+            transform: scaleY(0.85);
+        }
+
+        .circle:nth-child(1) i { width: 1.5px; }
+        .circle:nth-child(2) i { width: 3px; }
+
+        .circle2 { width: 70px; height: 70px; left: 40px; top: 40px; z-index: 9; }
+        .circle3 { width: 55px; height: 55px; left: 47px; top: 47px; z-index: 8; }
+
+        .circle::before {
+            content: '';
+            position: absolute;
+            /* ✅ إضافة وحدة القياس المفقودة */
+            top: -4.5px; 
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--clr);
+            box-shadow: 0 0 20px var(--clr), 0 0 60px var(--clr);
+        }
+
+        /* Digital Clock Theme */
+        #time {
+            display: flex;
+            padding: 6px 12px;
+            font-size: 0.9em;
+            font-weight: 600;
+            border: 2px solid rgba(231, 228, 13, 0.5);
+            border-radius: 40px;
+            box-shadow: 5px 5px 10px rgba(240, 184, 184, 0.5),
+                        inset 5px 5px 20px rgba(238, 233, 233, 0.2),
+                        inset -5px -5px 15px rgba(0,0,0,0.75);
+        }
+
+        #time div {
+            position: relative;
+            width: 30px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--clr);
+        }
+
+        /* ✅ طريقة أنظف لإضافة النقطتين الرأسيتين */
+        #hours::after, #minutes::after {
+            content: ':';
+            position: absolute;
+            right: -4px;
+            color: #fff;
+        }
+
+        #minutes::after {
+            animation: animate 1s steps(1) infinite;
+        }
+
+        #time div:last-child {
+            font-size: 0.6em;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color :#fff;
+            width: 6px;
+            padding-left: 4px;
+        }
+
+        @keyframes animate {
+            0% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <div class="clock">
+
+            <div class="circle" id="sc" style="--clr:#367ef1;"><i></i></div>
+            <div class="circle circle2" id="mn" style="--clr:#23c40e;"><i></i></div>
+            <div class="circle circle3" id="hr" style="--clr:#caae0b;"><i></i></div>
+
+
+            <span style="--i:1;"><b>1</b></span>
+            <span style="--i:2;"><b>2</b></span>
+            <span style="--i:3;"><b>3</b></span>
+            <span style="--i:4;"><b>4</b></span>
+            <span style="--i:5;"><b>5</b></span>
+            <span style="--i:6;"><b>6</b></span>
+            <span style="--i:7;"><b>7</b></span>
+            <span style="--i:8;"><b>8</b></span>
+            <span style="--i:9;"><b>9</b></span>
+            <span style="--i:10;"><b>10</b></span>
+            <span style="--i:11;"><b>11</b></span>
+            <span style="--i:12;"><b>12</b></span>
+            <div  id="Day"></div>
+
+        </div>
+
+        <!-- digital clock -->
+         <div id="time">
+            <div id="hours" style= "--clr:#caae0b;">00</div>
+            <div id="minutes" style= "--clr:#23c40e;">00</div>
+            <div id="seconds" style= "--clr:#719ee7;">00</div>
+            <div id="ampm">AM</div>
+         </div>
+    </div>
+    
+
+<script>
+
+
+
+
+    let hr=document.querySelector('#hr');
+    let mn=document.querySelector('#mn');
+    let sc=document.querySelector('#sc');
+    let Day=document.querySelector('#Day');
+
+function update() {
+    let day = new Date();
+    
+    // 1. جلب الوقت بدقة تشمل أجزاء الثانية
+    let hours = day.getHours();
+    let minutes = day.getMinutes();
+    let seconds = day.getSeconds();
+    let milliseconds = day.getMilliseconds(); // تم إضافة أجزاء الثانية هنا
+
+    // 2. حساب الزوايا بدقة عالية (السر في الحركة السحابية)
+    // زاوية الثواني = الثواني الحالية + (أجزاء الثانية مقسومة على 1000) مضروبة في 6 درجات
+    let ss = (seconds + milliseconds / 1000) * 6;
+    
+    // زاوية الدقائق = الدقائق الحالية + (الثواني الحالية مقسومة على 60) مضروبة في 6 درجات
+    let mm = (minutes + seconds / 60) * 6;
+    
+    // زاوية الساعات = الساعات الحالية (نظام 12 ساعة) + (الدقائق مقسومة على 60) مضروبة في 30 درجة
+    let hh = ((hours % 12) + minutes / 60) * 30;
+
+    // 3. تحريك العقارب في الساعة الأناجلوج
+    if(hr) hr.style.transform = `rotateZ(${hh}deg)`;
+    if(mn) mn.style.transform = `rotateZ(${mm}deg)`;
+    if(sc) sc.style.transform = `rotateZ(${ss}deg)`;
+
+    // --- الجزء الخاص بالساعة الرقمية (Digital Clock) ---
+    let DayElement = document.getElementById('Day');
+    let hoursElement = document.getElementById('hours');
+    let minutesElement = document.getElementById('minutes');
+    let secondsElement = document.getElementById('seconds');
+    let ampm = document.getElementById('ampm');
+
+    let D = day.toLocaleDateString('en-EG', { day: 'numeric', month: 'numeric' });
+    let am = hours >= 12 ? 'PM' : 'AM';
+
+    // تحويل الوقت لنظام 12 ساعة وتنسيق الأرقام (01, 02...)
+    let displayHours = hours % 12;
+    displayHours = displayHours ? displayHours : 12; // إذا كانت الساعة 0 تصبح 12
+    displayHours = (displayHours < 10) ? '0' + displayHours : displayHours;
+    
+    let displayMinutes = (minutes < 10) ? '0' + minutes : minutes;
+    let displaySeconds = (seconds < 10) ? '0' + seconds : seconds;
+
+    if(hoursElement) hoursElement.innerHTML = displayHours;
+    if(minutesElement) minutesElement.innerHTML = displayMinutes;
+    if(secondsElement) secondsElement.innerHTML = displaySeconds;
+    if(ampm) ampm.innerHTML = am;
+    if(DayElement) DayElement.innerHTML = D;
+
+    // 4. استدعاء الدالة مجدداً في الإطار التالي لحركة ناعمة جداً
+    requestAnimationFrame(update);
+}
+
+// تشغيل الدالة لأول مرة
+requestAnimationFrame(update);
+
+
+</script>
+
+</body>
+</html>
+
+
+
+
